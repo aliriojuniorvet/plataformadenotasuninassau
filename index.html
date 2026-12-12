@@ -20,6 +20,10 @@
   .erro{color:#b42318;margin-top:10px;font-size:.95rem}
   h2{margin:0 0 2px;font-size:1.1rem}
   .aluno{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:1rem}
+  .escolha{margin:0 0 8px;font-size:.95rem;color:var(--mute)}
+  .disc{background:#fff;color:var(--brand);border:2px solid var(--brand);margin:0 0 10px;text-align:left}
+  .disc.ativa{background:var(--brand);color:#fff}
+  #det{margin-top:6px}
   .turma{color:var(--mute);font-size:.85rem;margin-bottom:12px}
   .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
   .row b{font-size:1.05rem}
@@ -92,9 +96,25 @@ $('form').addEventListener('submit', async e => {
     const j = await r.json();
     if (!j.ok) $('erro').textContent = j.erro || 'Não foi possível consultar.';
     else {
-      const nome = (j.resultados[0] && j.resultados[0].aluno) || '';
-      $('res').innerHTML = (nome ? '<div class="aluno">Aluno(a): <b id="alunoNome"></b></div>' : '') + j.resultados.map(render).join('');
+      const lista = j.resultados;
+      const nome = (lista[0] && lista[0].aluno) || '';
+      $('res').innerHTML = (nome ? '<div class="aluno">Aluno(a): <b id="alunoNome"></b></div>' : '') + '<div id="sel"></div><div id="det"></div>';
       if (nome) $('alunoNome').textContent = nome;
+      if (lista.length === 1) { $('det').innerHTML = render(lista[0]); }
+      else {
+        $('sel').innerHTML = '<div class="escolha">Você está em mais de uma disciplina. Toque na disciplina que deseja consultar:</div>';
+        lista.forEach(function (d, k) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'disc';
+          b.textContent = d.disciplina + ' (' + d.turma + ')';
+          b.addEventListener('click', function () {
+            document.querySelectorAll('.disc').forEach(x => x.classList.remove('ativa'));
+            b.classList.add('ativa');
+            $('det').innerHTML = render(d);
+          });
+          $('sel').appendChild(b);
+        });
+      }
     }
   } catch (err) {
     $('erro').textContent = 'Erro de conexão. Tente novamente em instantes.';
